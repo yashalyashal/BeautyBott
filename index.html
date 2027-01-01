@@ -895,6 +895,7 @@ function hideTyping() {
       if (!activeConversationId) {
         let smartTitle = 'New Conversation';
         try {
+          showTyping();
           const titleRes = await fetch('/api/chat', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
