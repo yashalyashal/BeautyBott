@@ -1,4 +1,4 @@
-const CACHE_NAME = 'beautybott-v5';
+const CACHE_NAME = 'beautybott-v6';
 const ASSETS_TO_CACHE = [
   '/',
   '/index.html',
