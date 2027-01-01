@@ -862,6 +862,20 @@ header button, .top-bar button, .app-header button {
       sendMessage();
     }
   }
+  function showTyping() {
+  const chatStream = document.getElementById('chat-stream') || document.querySelector('.chat-stream');
+  if (!chatStream || document.getElementById('bb-typing')) return;
+  const el = document.createElement('div');
+  el.id = 'bb-typing';
+  el.className = 'typing-row';
+  el.innerHTML = '<span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>';
+  chatStream.appendChild(el);
+  chatStream.scrollTop = chatStream.scrollHeight;
+}
+
+function hideTyping() {
+  document.getElementById('bb-typing')?.remove();
+}
 
   async function sendMessage() {
     const input = document.getElementById('user-input');
