@@ -238,13 +238,7 @@
       z-index: 30;
       flex-wrap: nowrap;
     }
-    .nav-brand-group {
-      display: flex;
-      align-items: center;
-      gap: 0.55rem;
-      flex-shrink: 0;
-      min-width: 0;
-    }
+    .nav-brand-group { display: flex; align-items: center; gap: 0.55rem; flex-shrink: 0; min-width: 0; }
     .toggle-sidebar-btn {
       background: transparent;
       border: 1px solid var(--bb-border);
@@ -264,13 +258,7 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .top-actions {
-      display: flex;
-      gap: 0.38rem;
-      align-items: center;
-      flex-wrap: nowrap;
-      flex-shrink: 0;
-    }
+    .top-actions { display: flex; gap: 0.38rem; align-items: center; flex-wrap: nowrap; flex-shrink: 0; }
     .nav-btn {
       background: transparent;
       border: 1px solid var(--bb-border);
@@ -433,7 +421,7 @@
       font-family: 'DM Sans', sans-serif;
       font-size: 0.95rem;
       resize: none;
-      max-height: 120px;
+      max-height: 140px;
       line-height: 1.5;
       padding: 0.4rem 0;
     }
@@ -452,6 +440,7 @@
       font-size: 1rem;
       flex-shrink: 0;
     }
+    .send-btn.streaming { background: #dc3545; font-size: 0.85rem; }
     .attach-btn {
       background: transparent;
       border: none;
@@ -583,6 +572,7 @@
       font-size: 2.5rem;
       animation: pulse 2s infinite ease-in-out;
     }
+    .call-avatar.speaking { box-shadow: 0 0 42px var(--bb-primary); transform: scale(1.06); }
     @keyframes pulse { 0%, 100% { transform: scale(0.98); } 50% { transform: scale(1.05); } }
     .call-status { text-align: center; }
     .call-status-title { font-family: 'Playfair Display', serif; font-size: 1.8rem; }
@@ -597,6 +587,17 @@
       line-height: 1.5;
       font-family: var(--bb-assistant-font);
     }
+    .call-controls { display: flex; gap: 1.25rem; align-items: center; }
+    .mute-call-btn {
+      background: var(--bb-secondary);
+      color: var(--bb-text);
+      border: 1px solid var(--bb-border);
+      padding: 0.85rem 1.25rem;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .mute-call-btn.muted { border-color: #dc3545; color: #ff8a8a; }
     .end-call-btn {
       background: #dc3545;
       color: #fff;
@@ -691,12 +692,12 @@
         <div class="more-menu-wrap">
           <button class="nav-btn" onclick="toggleMoreMenu(event)">•••</button>
           <div class="more-menu-panel" id="more-menu-panel">
-            <button class="more-menu-item" onclick="closeMoreMenu(); openModal('prefs-modal');">⚙️ Preferences</button>
-            <button class="more-menu-item" onclick="closeMoreMenu(); exportChatTranscript();">📥 Export</button>
-            <button class="more-menu-item" onclick="closeMoreMenu(); generateAffirmations();">✨ Affirmations</button>
-            <button class="more-menu-item" onclick="closeMoreMenu(); openModal('credits-modal');">Credits</button>
-            <a class="more-menu-item" href="mailto:beautybott2025@gmail.com?subject=BeautyBott%20Feedback" onclick="closeMoreMenu();">Feedback</a>
-            <button class="more-menu-item" id="mobile-auth-toggle-btn" onclick="closeMoreMenu(); openAuthModal();">Sign In</button>
+            <button class="more-menu-item" onclick="openModal('prefs-modal')">⚙️ Preferences</button>
+            <button class="more-menu-item" onclick="exportChatTranscript()">📥 Export</button>
+            <button class="more-menu-item" onclick="generateAffirmations()">✨ Affirmations</button>
+            <button class="more-menu-item" onclick="openModal('credits-modal')">Credits</button>
+            <a class="more-menu-item" href="mailto:beautybott2025@gmail.com?subject=BeautyBott%20Feedback" onclick="closeMoreMenu()">Feedback</a>
+            <button class="more-menu-item" id="mobile-auth-toggle-btn" onclick="openAuthModal()">Sign In</button>
           </div>
         </div>
       </div>
@@ -722,8 +723,8 @@
       <div class="input-box">
         <input type="file" accept="image/*" id="file-input" style="display:none;" onchange="handleFile(this)" />
         <button class="attach-btn" onclick="document.getElementById('file-input').click()" title="Attach photo">📷</button>
-        <textarea id="user-input" rows="1" placeholder="Tell me what's on your heart..." onkeydown="handleKeyDown(event)"></textarea>
-        <button class="send-btn" onclick="sendMessage()" title="Send">➔</button>
+        <textarea id="user-input" rows="1" placeholder="Tell me what's on your heart..." oninput="autoResizeInput(this)" onkeydown="handleKeyDown(event)"></textarea>
+        <button class="send-btn" id="send-btn" onclick="handleSendOrStop()" title="Send">➔</button>
       </div>
     </div>
   </div>
@@ -735,9 +736,12 @@
     <div class="call-status-title" id="call-partner-name">BeautyBott</div>
     <div class="call-timer" id="call-timer">00:00 • Active Call</div>
   </div>
-  <div class="call-avatar">✨</div>
+  <div class="call-avatar" id="call-avatar">✨</div>
   <div class="call-live-text" id="call-live-text">Listening...</div>
-  <button class="end-call-btn" onclick="endCallSession()">📞</button>
+  <div class="call-controls">
+    <button class="mute-call-btn" id="mute-call-btn" onclick="toggleCallMute()">🎙️ Mute</button>
+    <button class="end-call-btn" onclick="endCallSession()">📞</button>
+  </div>
 </div>
 
 <!-- PREFERENCES MODAL -->
@@ -776,20 +780,20 @@
 
     <label class="modal-label" for="pref-voice" style="margin-top:0.75rem;">Voice Reader Persona</label>
     <select id="pref-voice" class="modal-input" onchange="handleVoicePresetChange()">
-      <option value="boy">Boy Tone (Default ~138 Hz)</option>
+      <option value="boy">Boy Tone (Warm ~0.94)</option>
       <option value="girl">Girl Tone</option>
       <option value="custom">Custom Range</option>
     </select>
 
     <div class="pitch-controls-box">
       <label class="modal-label" style="display:flex; justify-content:space-between;">
-        <span>Custom Pitch Range</span>
-        <span class="pitch-val-tag" id="pitch-val-display">0.82</span>
+        <span>Voice Pitch (0.85–1.25 natural)</span>
+        <span class="pitch-val-tag" id="pitch-val-display">0.94</span>
       </label>
       <div class="pitch-slider-wrapper">
-        <span style="font-size:0.75rem; color:var(--bb-muted);">Deeper</span>
-        <input type="range" id="pitch-slider" class="pitch-slider" min="0.5" max="1.5" step="0.02" value="0.82" oninput="updatePitchDisplay(this.value)" />
-        <span style="font-size:0.75rem; color:var(--bb-muted);">Higher</span>
+        <span style="font-size:0.75rem; color:var(--bb-muted);">Warmer</span>
+        <input type="range" id="pitch-slider" class="pitch-slider" min="0.85" max="1.25" step="0.02" value="0.94" oninput="updatePitchDisplay(this.value)" />
+        <span style="font-size:0.75rem; color:var(--bb-muted);">Brighter</span>
       </div>
       <button type="button" class="preview-btn" onclick="previewVoiceSetting()">▶️ Preview Voice Pitch</button>
     </div>
@@ -860,7 +864,8 @@
   let currentImageType = null;
 
   let selectedVoiceGender = localStorage.getItem('bb_voice') || 'boy';
-  let customPitchValue = parseFloat(localStorage.getItem('bb_pitch')) || 0.82;
+  const rawPitch = parseFloat(localStorage.getItem('bb_pitch'));
+  let customPitchValue = Number.isFinite(rawPitch) ? Math.min(1.25, Math.max(0.85, rawPitch)) : 0.94;
 
   const SUPABASE_URL = "https://ckvxjttqawomkuzaqqbc.supabase.co";
   const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNrdnhqdHRxYXdvbWt1emFxcWJjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIxNzM5NzYsImV4cCI6MjEwNzc0OTk3Nn0.hEXS_gfG4KzvrHN7Mb5_r20JsOOOZ9w00PkJSlRGyD8";
@@ -869,11 +874,120 @@
 
   let activeConversationId = null;
   let conversationMessages = [];
+  let activeAbortController = null;
 
   let isCallActive = false;
+  let isCallMuted = false;
+  let callStartIndex = 0;
   let callTimerInterval = null;
   let callSeconds = 0;
   let recognitionEngine = null;
+
+  let cachedVoices = [];
+  let activeSpeechBtn = null;
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function loadVoicesList() {
+    if (!('speechSynthesis' in window)) return [];
+    const list = window.speechSynthesis.getVoices();
+    if (list.length) cachedVoices = list;
+    return cachedVoices;
+  }
+
+  if ('speechSynthesis' in window) {
+    loadVoicesList();
+    window.speechSynthesis.onvoiceschanged = () => loadVoicesList();
+  }
+
+  function cleanSpeechText(raw) {
+    return String(raw || '')
+      .replace(/```[\s\S]*?```/g, ' ')
+      .replace(/[*_#`~>]+/g, ' ')
+      .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function scoreVoice(voice, gender) {
+    const name = (voice.name || '').toLowerCase();
+    const lang = (voice.lang || '').toLowerCase();
+    let score = 0;
+
+    if (lang.startsWith('en')) score += 20;
+    if (lang === 'en-gb' || lang === 'en-us') score += 8;
+    if (/natural|neural|online|enhanced|premium/.test(name)) score += 45;
+    if (/google/.test(name)) score += 25;
+    if (/microsoft/.test(name)) score += 15;
+
+    if (gender === 'girl') {
+      if (/jenny|aria|sonia|libby|samantha|victoria|ava|chloe|female/.test(name)) score += 30;
+      if (/guy|ryan|daniel|oliver|george|male/.test(name)) score -= 25;
+    } else {
+      if (/ryan|guy|andrew|christopher|daniel|oliver|george|arthur|male/.test(name)) score += 30;
+      if (/jenny|aria|samantha|victoria|female/.test(name)) score -= 25;
+    }
+
+    if (/espeak|compact|robot|whisper/.test(name)) score -= 60;
+    return score;
+  }
+
+  function getBestVoice(gender, voices = loadVoicesList()) {
+    if (!voices.length) return null;
+    return [...voices].sort((a, b) => scoreVoice(b, gender) - scoreVoice(a, gender))[0];
+  }
+
+  function stopSpeech() {
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    if (activeSpeechBtn) {
+      activeSpeechBtn.textContent = '🔊 Read Aloud';
+      activeSpeechBtn = null;
+    }
+    document.getElementById('call-avatar')?.classList.remove('speaking');
+  }
+
+  function speakChunks(text, { gender, pitch, rate = 0.96, onStart, onDone }) {
+    if (!('speechSynthesis' in window)) return onDone?.();
+    stopSpeech();
+
+    const cleaned = cleanSpeechText(text);
+    if (!cleaned) return onDone?.();
+
+    const chunks = cleaned.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [cleaned];
+    const voices = loadVoicesList();
+    const voice = getBestVoice(gender, voices);
+    const safePitch = Math.min(1.25, Math.max(0.85, Number(pitch) || 0.94));
+
+    let idx = 0;
+    onStart?.();
+
+    const next = () => {
+      if (idx >= chunks.length) {
+        if (activeSpeechBtn) {
+          activeSpeechBtn.textContent = '🔊 Read Aloud';
+          activeSpeechBtn = null;
+        }
+        document.getElementById('call-avatar')?.classList.remove('speaking');
+        return onDone?.();
+      }
+      const utter = new SpeechSynthesisUtterance(chunks[idx++].trim());
+      if (voice) utter.voice = voice;
+      utter.pitch = safePitch;
+      utter.rate = rate;
+      utter.onend = next;
+      utter.onerror = next;
+      window.speechSynthesis.speak(utter);
+    };
+
+    next();
+  }
 
   function syncThemeSelect(mode) {
     const select = document.getElementById('pref-theme-mode');
@@ -952,7 +1066,7 @@
 
     document.getElementById('pref-voice').value = selectedVoiceGender;
     document.getElementById('pitch-slider').value = customPitchValue;
-    document.getElementById('pitch-val-display').textContent = parseFloat(customPitchValue).toFixed(2);
+    document.getElementById('pitch-val-display').textContent = customPitchValue.toFixed(2);
 
     const sync = () => applyCustomColors(
       document.getElementById('pref-primary-color').value,
@@ -1027,8 +1141,7 @@
   }
 
   function copyBubbleText(btn) {
-    const parentBubble = btn.closest('.chat-bubble');
-    const clone = parentBubble.cloneNode(true);
+    const clone = btn.closest('.chat-bubble').cloneNode(true);
     clone.querySelector('.bubble-actions')?.remove();
     navigator.clipboard.writeText(clone.textContent.trim()).then(() => {
       btn.textContent = '✅ Copied!';
@@ -1045,21 +1158,12 @@
   function handleVoicePresetChange() {
     const preset = document.getElementById('pref-voice').value;
     if (preset === 'boy') {
-      document.getElementById('pitch-slider').value = 0.82;
-      updatePitchDisplay(0.82);
+      document.getElementById('pitch-slider').value = 0.94;
+      updatePitchDisplay(0.94);
     } else if (preset === 'girl') {
-      document.getElementById('pitch-slider').value = 1.35;
-      updatePitchDisplay(1.35);
+      document.getElementById('pitch-slider').value = 1.16;
+      updatePitchDisplay(1.16);
     }
-  }
-
-  function getBestVoice(gender, voices) {
-    if (gender === 'girl') {
-      return voices.find(v => /Jenny|Aria|Female/i.test(v.name) && /Natural|Google/i.test(v.name)) ||
-             voices.find(v => /Samantha|Victoria|Female/i.test(v.name));
-    }
-    return voices.find(v => /Guy|Ryan|Male/i.test(v.name) && /Natural|Google/i.test(v.name)) ||
-           voices.find(v => /Daniel|Oliver|Alex|Male/i.test(v.name));
   }
 
   function startCallSession() {
@@ -1067,6 +1171,9 @@
     if (!SpeechRecognition) return alert('Voice recognition is not supported in this browser. Try Chrome or Edge.');
 
     isCallActive = true;
+    isCallMuted = false;
+    callStartIndex = conversationMessages.length;
+    updateMuteButtonUI();
     document.getElementById('call-overlay').style.display = 'flex';
     callSeconds = 0;
 
@@ -1080,7 +1187,26 @@
     initSpeechRecognition();
   }
 
+  function updateMuteButtonUI() {
+    const btn = document.getElementById('mute-call-btn');
+    if (!btn) return;
+    btn.classList.toggle('muted', isCallMuted);
+    btn.textContent = isCallMuted ? '🔇 Muted' : '🎙️ Mute';
+  }
+
+  function toggleCallMute() {
+    isCallMuted = !isCallMuted;
+    updateMuteButtonUI();
+    if (isCallMuted) {
+      recognitionEngine?.stop();
+      document.getElementById('call-live-text').textContent = 'Microphone muted';
+    } else if (isCallActive) {
+      initSpeechRecognition();
+    }
+  }
+
   function initSpeechRecognition() {
+    if (!isCallActive || isCallMuted) return;
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     recognitionEngine = new SpeechRecognition();
     recognitionEngine.continuous = false;
@@ -1118,44 +1244,45 @@
         conversationMessages.push({ role: 'assistant', content: reply });
 
         speakCallResponse(reply, () => {
-          if (isCallActive) initSpeechRecognition();
+          if (isCallActive && !isCallMuted) initSpeechRecognition();
         });
       } catch {
         document.getElementById('call-live-text').textContent = 'Connection error...';
-        if (isCallActive) setTimeout(() => initSpeechRecognition(), 1200);
+        if (isCallActive && !isCallMuted) setTimeout(() => initSpeechRecognition(), 1200);
       }
     };
 
     recognitionEngine.onerror = () => {
-      if (isCallActive) setTimeout(() => initSpeechRecognition(), 1000);
+      if (isCallActive && !isCallMuted) setTimeout(() => initSpeechRecognition(), 1000);
     };
 
     recognitionEngine.start();
   }
 
   function speakCallResponse(text, onComplete) {
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.pitch = customPitchValue;
-    utterance.rate = 1.0;
-
-    const targetVoice = getBestVoice(selectedVoiceGender, window.speechSynthesis.getVoices());
-    if (targetVoice) utterance.voice = targetVoice;
-
-    utterance.onend = () => onComplete?.();
-    utterance.onerror = () => onComplete?.();
-    window.speechSynthesis.speak(utterance);
+    speakChunks(text, {
+      gender: selectedVoiceGender,
+      pitch: customPitchValue,
+      rate: 0.97,
+      onStart: () => document.getElementById('call-avatar')?.classList.add('speaking'),
+      onDone: () => {
+        document.getElementById('call-avatar')?.classList.remove('speaking');
+        if (isCallActive) onComplete?.();
+      }
+    });
   }
 
   async function endCallSession() {
     isCallActive = false;
+    isCallMuted = false;
     clearInterval(callTimerInterval);
     recognitionEngine?.stop();
-    window.speechSynthesis.cancel();
+    stopSpeech();
     document.getElementById('call-overlay').style.display = 'none';
 
-    if (currentUser && supabaseClient && activeConversationId && conversationMessages.length) {
-      const rows = conversationMessages.map(m => ({
+    const newCallMessages = conversationMessages.slice(callStartIndex);
+    if (currentUser && supabaseClient && activeConversationId && newCallMessages.length) {
+      const rows = newCallMessages.map(m => ({
         conversation_id: activeConversationId,
         sender: m.role,
         content: m.content
@@ -1163,17 +1290,16 @@
       await supabaseClient.from('messages').insert(rows);
       loadUserConversations();
     }
+    callStartIndex = conversationMessages.length;
   }
 
   function previewVoiceSetting() {
-    if (!('speechSynthesis' in window)) return alert('Speech Synthesis not supported.');
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance('Hello! This is a preview of your custom voice setting for BeautyBott.');
-    utterance.pitch = parseFloat(document.getElementById('pitch-slider').value);
-    utterance.rate = 0.98;
-    const bestVoice = getBestVoice(document.getElementById('pref-voice').value, window.speechSynthesis.getVoices());
-    if (bestVoice) utterance.voice = bestVoice;
-    window.speechSynthesis.speak(utterance);
+    const pitchVal = parseFloat(document.getElementById('pitch-slider').value);
+    const genderPreset = document.getElementById('pref-voice').value;
+    speakChunks(
+      "Hey, I'm here. Let's take it slow and talk through whatever's on your mind.",
+      { gender: genderPreset, pitch: pitchVal, rate: 0.95 }
+    );
   }
 
   async function loadUserPreferences() {
@@ -1186,7 +1312,7 @@
 
   async function savePreferences() {
     selectedVoiceGender = document.getElementById('pref-voice').value;
-    customPitchValue = parseFloat(document.getElementById('pitch-slider').value);
+    customPitchValue = Math.min(1.25, Math.max(0.85, parseFloat(document.getElementById('pitch-slider').value) || 0.94));
     const mode = document.getElementById('pref-theme-mode').value;
     const primary = document.getElementById('pref-primary-color').value;
     const secondary = document.getElementById('pref-secondary-color').value;
@@ -1210,20 +1336,27 @@
   }
 
   function speakText(btn) {
-    if (!('speechSynthesis' in window)) return alert('Speech Synthesis not supported in this browser.');
-    window.speechSynthesis.cancel();
+    if (activeSpeechBtn === btn) {
+      stopSpeech();
+      return;
+    }
     const clone = btn.closest('.chat-bubble').cloneNode(true);
     clone.querySelector('.bubble-actions')?.remove();
-    const utterance = new SpeechSynthesisUtterance(clone.textContent.trim());
-    utterance.pitch = customPitchValue;
-    utterance.rate = 0.98;
-    const targetVoice = getBestVoice(selectedVoiceGender, window.speechSynthesis.getVoices());
-    if (targetVoice) utterance.voice = targetVoice;
-
-    btn.textContent = '🔊 Reading...';
-    utterance.onend = () => { btn.textContent = '🔊 Read Aloud'; };
-    utterance.onerror = () => { btn.textContent = '🔊 Read Aloud'; };
-    window.speechSynthesis.speak(utterance);
+    speakChunks(clone.textContent.trim(), {
+      gender: selectedVoiceGender,
+      pitch: customPitchValue,
+      rate: 0.95,
+      onStart: () => {
+        activeSpeechBtn = btn;
+        btn.textContent = '⏹ Stop';
+      },
+      onDone: () => {
+        if (activeSpeechBtn === btn) {
+          btn.textContent = '🔊 Read Aloud';
+          activeSpeechBtn = null;
+        }
+      }
+    });
   }
 
   async function loadUserConversations() {
@@ -1235,8 +1368,8 @@
       const item = document.createElement('div');
       item.className = `convo-item ${c.id === activeConversationId ? 'active' : ''}`;
       item.innerHTML = `
-        <span class="convo-title" onclick="selectConversation('${c.id}')">${c.title}</span>
-        <button class="delete-convo-btn" onclick="deleteConversation('${c.id}')">✕</button>
+        <span class="convo-title" onclick="selectConversation('${escapeHtml(c.id)}')">${escapeHtml(c.title)}</span>
+        <button class="delete-convo-btn" onclick="deleteConversation('${escapeHtml(c.id)}')">✕</button>
       `;
       list.appendChild(item);
     });
@@ -1245,6 +1378,7 @@
   async function createNewChat() {
     activeConversationId = null;
     conversationMessages = [];
+    callStartIndex = 0;
     document.getElementById('chat-stream').innerHTML = `
       <div class="chat-bubble assistant">
         Started a new conversation! What would you like to discuss?
@@ -1268,6 +1402,7 @@
       conversationMessages.push({ role: m.sender, content: m.content });
       appendBubble(m.sender, m.content);
     });
+    callStartIndex = conversationMessages.length;
   }
 
   async function deleteConversation(id) {
@@ -1309,11 +1444,32 @@
     URL.revokeObjectURL(url);
   }
 
+  function autoResizeInput(el) {
+    el.style.height = 'auto';
+    el.style.height = `${Math.min(el.scrollHeight, 140)}px`;
+  }
+
   function handleKeyDown(e) {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
-      sendMessage();
+      handleSendOrStop();
     }
+  }
+
+  function setSendingState(sending) {
+    const btn = document.getElementById('send-btn');
+    if (!btn) return;
+    btn.classList.toggle('streaming', sending);
+    btn.textContent = sending ? '■' : '➔';
+    btn.title = sending ? 'Stop' : 'Send';
+  }
+
+  function handleSendOrStop() {
+    if (activeAbortController) {
+      activeAbortController.abort();
+      return;
+    }
+    sendMessage();
   }
 
   function showTyping() {
@@ -1350,6 +1506,7 @@
     if (currentTheme !== 'yuan' && text === YUAN_PW) {
       setupYuanMode();
       input.value = '';
+      autoResizeInput(input);
       return;
     }
     if (!text && !currentImageB64) return;
@@ -1357,9 +1514,15 @@
     const outgoingImageB64 = currentImageB64;
     const outgoingImageType = currentImageType;
     input.value = '';
+    autoResizeInput(input);
+
     appendBubble('user', text || '[Photo attached]');
     conversationMessages.push({ role: 'user', content: text || '[Photo attached]' });
     showTyping();
+    setSendingState(true);
+
+    const controller = new AbortController();
+    activeAbortController = controller;
 
     try {
       if (currentUser && supabaseClient) {
@@ -1369,6 +1532,7 @@
             const titleRes = await fetch('/api/chat', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
+              signal: controller.signal,
               body: JSON.stringify({ messages: [{ content: text || 'Photo' }], type: 'generate-title' })
             });
             const titleData = await titleRes.json();
@@ -1391,6 +1555,7 @@
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
         body: JSON.stringify({
           messages: buildPayloadMessages(conversationMessages, text, outgoingImageB64, outgoingImageType),
           userId: currentUser?.id,
@@ -1413,9 +1578,16 @@
         loadUserConversations();
       }
       removeImage();
-    } catch {
+    } catch (err) {
       hideTyping();
-      appendBubble('assistant', 'Sorry, I hit a snag connecting. Please try again!');
+      if (err?.name === 'AbortError') {
+        appendBubble('assistant', 'Stopped.');
+      } else {
+        appendBubble('assistant', 'Sorry, I hit a snag connecting. Please try again!');
+      }
+    } finally {
+      activeAbortController = null;
+      setSendingState(false);
     }
   }
 
